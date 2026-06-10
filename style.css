@@ -1,0 +1,851 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+}
+
+body {
+    background-color: #2d2d2d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    background-color: #f0f0f0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+/* Системная панель (?, -, □, ×) */
+.system-btn {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: rgb(30, 20, 180);
+    border: none;
+    border-radius: 4px;
+    width: 45px;
+    height: 45px;
+    font-size: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.system-btn:hover {
+    background-color: rgba(100, 252, 252, 0.25);
+}
+
+#closeBtn:hover {
+    background-color: #e81123;
+    color: white;
+}
+
+/* Состояния окна */
+.app-container.minimized {
+    height: 52px;
+    overflow: hidden;
+}
+
+.app-container.minimized .top-bar, .app-container.minimized .content-area {
+    display: none;
+}
+
+.app-container.maximized {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Панель восстановления после закрытия */
+.restore-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #1a3a5c;
+    color: white;
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.restore-btn {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.restore-btn:hover {
+    background-color: #45a049;
+}
+
+/* Верхняя панель */
+.top-bar {
+    background-color: #1a3a5c;
+    padding: 18px 32px;
+    display: flex;
+    gap: 35px;
+}
+
+.tab-btn {
+    background-color: transparent;
+    color: #ccc;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.tab-btn:hover:not(:disabled) {
+    background-color: #2c4a6e;
+    color: white;
+}
+
+.tab-btn.active {
+    background-color: #fff;
+    color: #1a3a5c;
+    font-weight: bold;
+}
+
+.tab-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Отображение номеров в верхней панели */
+.info-display {
+    display: flex;
+    gap: 20px;
+    margin-left: 20px;
+    color: white;
+    font-size: 30px;
+    font-weight: 500;
+}
+
+.kim-number, .br-number {
+    background-color: rgba(255, 255, 255, 0.15);
+    padding: 5px 10px;
+    border-radius: 4px;
+    border-left: 2px solid #4CAF50;
+}
+
+.br-number {
+    border-left-color: #FFC107;
+}
+
+/* Область контента */
+.content-area {
+    background-color: #fff;
+    padding: 10px 20px;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+
+/* Кнопка Загрузить КИМ по центру */
+.upload-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+}
+
+.upload-main-btn {
+    background-color: #4cb650;
+    color: white;
+    border: none;
+    padding: 20px 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 48px;
+    font-weight: bold;
+    transition: background 0.2s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.upload-main-btn:hover {
+    background-color: #45a049;
+}
+
+/* Основной интерфейс БР */
+.br-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+}
+
+.br-content-container {
+    position: relative;
+    min-height: 510px;
+    margin-bottom: 10px;
+}
+
+.instruction-box {
+    border: 1px solid #ac1e1e;
+    padding: 0px 200px;
+    border-radius: 4px;
+    height: 510px;
+    overflow-y: auto;
+    font-size: 18px;
+    text-align: justify;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.instruction-box h3 {
+    color: #1a3a5c;
+    font-size: 40px;
+    text-align: center;
+    padding: 15px 0px;
+}
+
+.instruction-box h4 {
+    font-size: 20px;
+    font-style: italic;
+    text-align: center;
+    padding: 15px 0px;
+}
+
+.instruction-box p {
+    margin-bottom: 5px;
+    line-height: 1.5;
+}
+
+.check-message {
+    font-size: 25px;
+    font-weight: bold;
+    text-align: left;
+    margin-bottom: 5px;
+    white-space: pre-line;
+    text-align: left !important;
+}
+
+.message-title {
+    font-weight: bold;
+    font-size: 30px;
+    margin-bottom: 8px;
+    text-align: center !important;
+}
+
+.message-footer {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 8px;
+    text-align: left !important;
+}
+
+.check-message.error {
+    color: #c62828;
+}
+
+.check-message.success {
+    color: #2e7d32;
+}
+
+
+.kim-input-section {
+    padding: 15px;
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.kim-input-section input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 24px;
+    box-sizing: border-box;
+}
+
+.kim-input-section input:disabled {
+    background-color: #f0f0f0;
+    cursor: not-allowed;
+    opacity: 0.8;
+    border-color: #ccc;
+}
+
+.kim-input-section input:disabled:hover {
+    border-color: #ccc;
+}
+
+/* ========== ВКЛАДКА ЗАДАНИЯ ========== */
+.timer-green {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 15px;
+    border-radius: 4px 4px 0 0;
+    font-family: monospace;
+    font-size: 20px;
+    font-weight: bold;
+    background-color: #071d35;
+    color: #276926d8;
+}
+
+.info-strip {
+    background-color: #e3ecf5; 
+    height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid #bdc6cf;
+    color: #0b1116;
+    position: relative;
+}
+
+.answers-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.answers-text {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.answers-counter {
+    font-size: 24px;
+    font-weight: bold;
+    color: #1e3166; 
+}
+
+
+.zoom-controls {
+    display: flex;
+    gap: 5px;
+    margin-left: 270px;
+}
+
+.zoom-btn {
+    background-color: transparent;
+    border: none;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: opacity 0.2s;
+}
+
+.zoom-btn:hover {
+    opacity: 0.7;
+}
+
+#zoomInTop {
+    background-image: url('images/zoom-in.png');
+}
+
+#zoomOutTop {
+    background-image: url('images/zoom-out.png');
+}
+
+.nav-arrows {
+    display: flex;
+    gap: 5px;
+    margin-left: 165px;
+}
+
+.arrow-btn {
+    background-color: #1a3a5c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 15px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.arrow-btn:hover:not(:disabled) {
+    background-color: #2c4a6e;
+}
+
+.arrow-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Сетка заданий 1-16 */
+.tasks-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 0;
+}
+
+.task-number-item {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #999;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.task-number-item:hover {
+    background-color: #f0f0f0;
+}
+
+.task-number-item.current {
+    background-color: #ffcccc;
+    border: 2px dashed #ff0000;
+}
+
+.task-number-item.answered {
+    background-color: #e0e0e0;
+}
+
+/* Область задания */
+.task-content {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0;
+    height: 600px;
+    overflow-y: auto;
+    transition: all 0.2s;
+}
+
+.task-scrollable {
+    padding: 20px;
+}
+
+.task-text {
+    font-size: 15px;
+    white-space: pre-wrap;
+    transition: font-size 0.2s;
+}
+
+.task-text .task-body {
+    font-size: 1em;
+}
+
+.task-body hr {
+    margin: 15px 0;
+    border: none;
+    border-top: 1px solid #aca6a6;
+}
+
+.task-text .task-title {
+    font-size: 1.35em;
+    font-weight: bold;
+}
+
+.task-text .task-title:first-child {
+    margin: 0;
+}
+
+.task-text .task-title + .task-title {
+    margin-bottom: 10px;
+}
+
+.task-text .task-footer {
+    font-size: 1.05em;
+    font-style: italic;
+    margin-top: 10px;
+}
+
+.task-footer .no-italic {
+    font-style: normal;
+    font-weight: bold;
+}
+
+.task-img {
+    display: block;
+    height: auto;
+    width: auto;
+    margin: 15px auto 0 auto;
+}
+
+.logo-img {
+    vertical-align: middle;
+}
+
+.task-btn {
+    flex: 1;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    border-radius: 4px;
+}
+
+.task-btn:hover:not(:disabled) {
+    background-color: #2980b9;
+}
+
+.task-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========== ПОЛОСА ЗАГРУЗКИ ФАЙЛОВ (ПРЯМО НАД ПОЛЕМ) ========== */
+.file-upload-strip {
+    display: flex;
+    gap: 2px;
+    padding: 0;
+    margin: 0;
+    background-color: transparent;
+    border: none;
+}
+
+.file-upload-btn {
+    background-color: #1a3a5c;
+    color: white;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    flex: 0 1 auto;
+    margin: 0;
+    border-bottom: none;
+}
+
+.file-upload-btn:hover:not(:disabled) {
+    background-color: #2c4a6e;
+}
+
+.file-upload-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Поле ввода ответа */
+.task-answer {
+    padding: 15px;
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.task-answer input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 24px;
+    box-sizing: border-box;
+}
+
+.task-answer input:focus {
+    outline: 2px solid #1a3a5c;
+    border-color: transparent;
+}
+
+.task-answer input::placeholder {
+    color: #999;
+}
+
+.task-answer input.task-13-16-field {
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    color: #333;
+    cursor: not-allowed;
+    font-style: italic;
+}
+
+.task-answer input:not(.task-13-16-field):focus {
+    outline: 2px solid #1a3a5c;
+    border-color: transparent;
+}
+
+/* ========== ВКЛАДКА ЗАВЕРШИТЬ ========== */
+.finish-container {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.finish-container h2 {
+    color: #1a3a5c;
+    margin-bottom: 30px;
+}
+
+.finish-container p {
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.finish-container button {
+    padding: 15px;
+    font-size: 18px;
+    border-radius: 10px;
+    transition: all 0.2s;
+}
+
+
+.btn-primary {
+    background-color: #1a3a5c;
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    background-color: #2c4a6eee;
+}
+
+/* ========== ВКЛАДКА ПРОСМОТР ОТВЕТОВ ========== */
+.review-container1 {
+    padding: 20px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.review-container2 {
+    padding: 15px 20px 10px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.review-container1 h2, .review-container2 h2 {
+    padding: 10px;
+    color: #1a3a5c;
+    font-size: 40px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.control-summary {
+    background-color: #e8f0fe;
+    border: 2px solid #1a3a5c;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-weight: bold;
+    color: #1a3a5c;
+    font-family: monospace;
+    font-size: 20px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+/* Таблица кратких ответов */
+.review-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+    font-size: 18px;
+    border: 1px solid #000000;
+    font-weight: bold;
+}
+
+.review-table th {
+    background-color: #1a3a5c;
+    color: white;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 20px;
+    border-right: 1px solid #4a6a8c;
+}
+
+.review-table td {
+    padding: 5px 10px;
+    border: 1px solid #000000;
+    color: #000000;
+    font-weight: bold;
+}
+
+.review-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Таблица файлов */
+.files-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.files-table th {
+    background-color: #1a3a5c;
+    color: white;
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    border-right: 1px solid #4a6a8c;
+}
+
+.files-table th:last-child {
+    border-right: none;
+}
+
+.files-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+}
+
+.files-table td:last-child {
+    border-right: none;
+}
+
+.files-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.files-table th:nth-child(1),
+.files-table td:nth-child(1) {
+    width: 40%;
+}
+
+.files-table th:nth-child(2),
+.files-table td:nth-child(2) {
+    width: 10%;
+}
+
+.files-table th:nth-child(3),
+.files-table td:nth-child(3) {
+    width: 30%;
+}
+
+.files-table th:nth-child(4),
+.files-table td:nth-child(4) {
+    width: 20%;
+}
+
+
+.checkbox-cell {
+    text-align: center;
+    font-size: 18px;
+    cursor: default;
+    color: #1a3a5c;
+}
+
+.review-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.review-actions button {
+    padding: 12px 25px;
+    font-size: 15px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.review-actions button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.demo-files-btn {
+    background-color: #dbe3eb;
+    font-weight: bold;
+}
+
+.demo-files-btn:hover {
+    background-color: #a8a8a8;
+}
+
+/* ========== ПЕРЕКЛЮЧЕНИЕ МЕЖДУ ИНСТРУКЦИЕЙ И СПРАВКОЙ ========== */
+
+.mode-instruction, .mode-help {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+    background-color: #f9f9f9;
+    pointer-events: auto;
+}
+
+.mode-instruction {
+    opacity: 1;
+    transform: translateX(0);
+    z-index: 2;
+}
+
+.mode-help {
+    opacity: 0;
+    transform: translateX(30px);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.mode-help.active {
+    opacity: 1;
+    transform: translateX(0);
+    z-index: 3;
+    pointer-events: auto;
+}
+
+.mode-instruction.inactive {
+    opacity: 0;
+    transform: translateX(-30px);
+    z-index: 1;
+    pointer-events: none;
+}
+
+:where(
+    .tab-btn,
+    .system-btn,
+    .zoom-btn,
+    .upload-main-btn,
+    .arrow-btn,
+    .file-upload-btn,
+    .demo-files-btn,
+    .btn-primary,
+    .tasks-grid
+) {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}

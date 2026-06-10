@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Станция КОГЭ 2026 (эмулятор)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Верхняя панель с вкладками -->
+        <div class="top-bar">
+            <!-- Верхняя панель: таймер слева, счетчик ответов справа -->
+            <div class="timer-green" id="timer">149:59</div>
+            
+            <button class="tab-btn active" data-tab="br">БР</button>
+            <button class="tab-btn" data-tab="tasks" id="tasksTabBtn" disabled>Задания</button>
+            <button class="tab-btn" data-tab="finish" id="finishTabBtn" disabled>Завершить</button>
+            <button class="tab-btn" data-tab="review" id="reviewTabBtn" disabled>Просмотр ответов</button>
+            
+            <!-- Отображение номеров КИМ и БР -->
+            <div class="info-display" id="infoDisplay" style="display: none;">
+                <span class="kim-number" id="kimNumberDisplay">КИМ № —</span>
+                <span class="br-number" id="brNumberDisplay">БР № —</span>
+            </div>
+        
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <button class="system-btn" id="helpBtn" title="Справка">?</button>
+                <button class="system-btn" id="minimizeBtn" title="Свернуть">−</button>
+            </div>
+        </div>
+
+        <div class="info-strip">
+            <div class="answers-count">
+                <span class="answers-text">Дано ответов: </span>
+                <span class="answers-counter" id="answersCounter">0/16</span>
+            </div>
+            <!-- Стрелки навигации -->       
+            <div class="nav-arrows" id="navArrows" style="display: none;">
+                <button class="arrow-btn" id="prevTaskArrow">←</button>
+                <button class="arrow-btn" id="nextTaskArrow">→</button>
+            </div>
+            <!-- Лупа для увеличения/уменьшения текста -->         
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomInTop" title="Увеличить"></button>
+                <button class="zoom-btn" id="zoomOutTop" title="Уменьшить"></button> 
+            </div>
+        </div>
+
+        <!-- Контент вкладок -->
+        <div class="content-area">
+            <!-- Вкладка БР (Бланк регистрации) -->
+            <div class="tab-content active" id="tab-br">
+
+                <!-- Кнопка Загрузить КИМ по центру в начале -->
+                <div class="upload-center" id="uploadCenter">
+                    <button class="upload-main-btn" id="uploadKimBtn">Загрузить КИМ</button>
+                    <input type="file" id="kimZipUpload" accept=".zip" style="display: none;">
+                </div>
+
+                <!-- Основной интерфейс БР (появляется после загрузки) -->
+                <div class="br-main" id="brMain" style="display: none">
+
+                    <!-- Динамическое сообщение о результате проверки -->
+                    <div id="checkMessage"></div>
+
+                    <!-- Контейнер для двух режимов (инструкция/справка) -->
+                    <div class="br-content-container">
+                        <!-- Режим инструкции -->
+                        <div class="instruction-box mode-instruction" id="modeInstruction">
+                            <h3>Инструкция по выполнению работы</h3>
+                            <p>Работа состоит из двух частей, включающих в себя <strong>16 заданий</strong>. Часть 1 содержит <strong>10 заданий с кратким ответом</strong>, часть 2 содержит <strong>6 заданий</strong>, которые необходимо выполнить на компьютере.</p>
+                            <p>На выполнение работы по информатике отводится <strong>2 часа 30 минут (150 минут)</strong>. Вы можете самостоятельно определять время, которое отводится на выполнение заданий, но рекомендуемое время на выполнение заданий части 1 – <strong>30 минут</strong>, на выполнение заданий части 2 – <strong>2 часа (120 минут)</strong>.</p>
+                            <p>Ответы к заданиям <strong>1–12</strong> записываются в виде числа, слова, последовательности букв или цифр. Ответ запишите в черновике КОГЭ, а затем перенесите в станцию КОГЭ.</p>
+                            <p>Результатом выполнения каждого из заданий <strong>13–16</strong> является отдельный файл. Файлы загружаются в станцию КОГЭ. Рекомендуем использовать в качестве названия файла номер бланка регистрации (бланка ответов №1).</p>
+                            <p>Все бланки заполняются <strong>яркими чёрными чернилами</strong>. Допускается использование гелевой или капиллярной ручки.</p>
+                            <p>При выполнении заданий можно пользоваться черновиком. <strong>Записи в черновике, а также в тексте контрольных измерительных материалов не учитываются при оценивании работы.</strong></p>
+                            <p>Баллы, полученные вами за выполненные задания, суммируются. Постарайтесь выполнить как можно больше заданий и набрать наибольшее количество баллов.</p>
+                            <p>После завершения работы проверьте, чтобы ответ на каждое задание в станции КОГЭ был записан под правильным номером.</p>
+                            <h4><strong>Желаем успеха!</strong></h4>
+                        </div>
+                        
+                        <!-- Режим справки (скрыт по умолчанию) -->
+                        <div class="instruction-box mode-help" id="modeHelp">
+                            <h3>Работа с системой КОГЭ</h3>
+                            <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. Ввод номера бланка регистрации и проверка номера КИМ.</strong><br>
+                            Введите номер бланка регистрации в нужное поле для ответов и проверьте, совпадает ли номер КИМ с номером в контрольном листе. При расхождении — сообщите организатору.</p>
+                            <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. Ознакомление с инструкцией.</strong><br>
+                            После ввода номера ознакомьтесь с инструкцией. При необходимости нажмите кнопку <strong>«?»</strong> для вызова справки. Используйте кнопки <img src="images/zoom-in-logo.png" alt="+" class="logo-img"> и <img src="images/zoom-out-logo.png" alt="+" class="logo-img"> для изменения размера шрифта.</p>
+                            <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. Выполнение заданий.</strong><br>
+                            Навигация осуществляется с помощью стрелок «Влево» и «Вправо» или по кнопкам с номерами заданий.</p>
+                            <p>Кнопки с номером задания переключают страницы номеров.</p>
+                            <img src="images/header.png" alt="Шапка" class="logo-img">
+                            <p>Ответы вводятся с клавиатуры. При несоответствии допустимым символам появится предупреждение. Ответы можно редактировать в процессе выполнения.</p>
+                            <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4. Просмотр ответов.</strong><br>
+                            Нажмите кнопку «Просмотр ответов» для проверки всех введённых данных и загруженных файлов. Счётчик «Дано ответов: X/16» показывает количество введённых ответов.</p>
+                            <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5. Завершение экзамена.</strong><br>
+                            За 30 и 5 минут до конца экзамена перейдите к «Просмотру ответов». Проверьте, что все ответы перенесены из черновика.</p>
+                            <img src="images/controlsum.png" alt="Контрольная сумма" class="logo-img">
+                            <p>По завершении перепишите контрольную сумму в поле бланка регистрации.</p>
+                            <p>Заполните таблицу с контрольными суммами в бланке ответов №2 лист 1, укажите какие файлы вы создавали.</p>
+                            <p>Организатор сверит контрольную сумму, соберёт черновики и бланки, после чего вы поставьте подпись в форме 05-02.</p>
+                            <p><strong>Ответы, записанные только в черновиках, в том числе черновиках КОГЭ, не обрабатываются и не учитываются.</strong></p>
+                            <h4><strong>Желаем успеха!</strong></h4>
+                        </div>
+                    </div>
+
+                    <!-- Поле ввода НОМЕРА КИМ -->
+                    <div class="kim-input-section">
+                        <input type="text" id="barcodeInput" placeholder="Поле для ввода номера бланка и ответов">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка Задания -->
+            <div class="tab-content" id="tab-tasks">
+                
+                <!-- Панель заданий 1-16 -->
+                <div class="tasks-grid" id="tasksGrid"></div>
+                
+                <!-- Основное содержание задания -->
+                <div class="task-content" id="taskContent">
+                    <div class="task-scrollable" id="taskScrollable">
+                        <div class="task-text" id="taskText"></div>
+                    </div>
+                </div>
+
+                <!-- Панель загрузки файлов для заданий 13-16 -->
+                <div class="file-upload-strip">
+                    <button class="file-upload-btn" data-task="13.1" data-accept=".ppt,.pptx,.odp">↑ 13.1</button>
+                    <button class="file-upload-btn" data-task="13.2" data-accept=".doc,.docx,.odt">↑ 13.2</button>
+                    <button class="file-upload-btn" data-task="14" data-accept=".xls,.xlsx,.ods">↑ 14</button>
+                    <button class="file-upload-btn" data-task="15" data-accept=".kum,.alg,.txt,.odt,.doc,.docx">↑ 15</button>
+                    <button class="file-upload-btn" data-task="16" data-accept=".py,.pas,.cpp,.java,.cs,.bas,.kum,.alg,.txt,.odt,.doc,.docx">↑ 16</button>
+
+                    <!-- Кнопка Доп. файлы -->
+                    <button class="demo-files-btn" id="demoFilesBtn">↓ Доп. файлы ↓</button>
+                    <button class="demo-files-btn" id="exportFilesBtn">📤 Выгрузить</button>
+                </div>
+
+                <!-- Поле ввода ответа -->
+                <div class="task-answer">
+                    <input type="text" id="taskAnswer" placeholder="Поле для ввода номера бланка и ответов">
+                </div>
+            </div>
+
+            <!-- Вкладка Завершить -->
+            <div class="tab-content" id="tab-finish">
+                <div class="finish-container">
+                    <h2>Экзамен завершен</h2>
+                    <p>Затраченное время: <span id="finalTime">00:00</span></p>
+                    <p>Вы можете проверить свои ответы во вкладке «Просмотр ответов»</p><br>
+                    <button class="btn-primary" id="newExamBtn">Начать новый экзамен</button>
+                </div>
+            </div>
+
+            <!-- Вкладка Просмотр ответов -->
+            <div class="tab-content" id="tab-review">
+                <div class="review-container1">
+                    <h2>Краткие ответы</h2>
+                    
+                    <!-- Контрольная сумма ответов -->
+                    <div class="control-summary" id="controlSummary">
+                        Контрольная сумма ответов: 00-00-25-40-78
+                    </div>
+                    
+                    <!-- Таблица ответов 1-16 -->
+                    <table class="review-table">
+                        <thead>
+                            <tr>
+                                <th>Номер ответа</th>
+                                <th>Введённый ответ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviewTableBody">
+                            <!-- Заполняется через JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="review-container2">
+                    <h2>Ответы в виде файлов</h2>
+            
+                    <!-- Таблица файлов -->
+                    <table class="files-table">
+                        <thead>
+                            <tr>
+                                <th>Файл</th>
+                                <th>Есть ли в ответах?</th>
+                                <th>Имя файла</th>
+                                <th>Контрольная сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-task="13.1">
+                                <td>13.1 Презентация (ppt, pptx, odp)</td>
+                                <td class="checkbox-cell">☐</td>
+                                <td class="file-name"></td>
+                                <td class="checksum"></td>
+                            </tr>
+                            <tr data-task="13.2">
+                                <td>13.2 Текстовый документ (doc, docx, odt)</td>
+                                <td class="checkbox-cell">☐</td>
+                                <td class="file-name"></td>
+                                <td class="checksum"></td>
+                            </tr>
+                            <tr data-task="14">
+                                <td>14 Электронная таблица (xls, xlsx, ods)</td>
+                                <td class="checkbox-cell">☐</td>
+                                <td class="file-name"></td>
+                                <td class="checksum"></td>
+                            </tr>
+                            <tr data-task="15">
+                                <td>15 Файл для робота (kum, alg, txt, odt, doc, docx)</td>
+                                <td class="checkbox-cell">☐</td>
+                                <td class="file-name"></td>
+                                <td class="checksum"></td>
+                            </tr>
+                            <tr data-task="16">
+                                <td>16 Программа (py, pas, cpp, java, cs, bas, kum, alg, txt, doc, docx, odt)</td>
+                                <td class="checkbox-cell">☐</td>
+                                <td class="file-name"></td>
+                                <td class="checksum"></td>
+                            </tr>
+                        </tbody>
+                    </table> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="libs/jszip.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

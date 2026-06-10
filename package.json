@@ -1,0 +1,40 @@
+{
+  "name": "koge-emulator",
+  "version": "1.0.0",
+  "description": "Эмулятор станции КОГЭ",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "author": "Dmitriy Yanovskiy",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1"
+  },
+  "build": {
+    "appId": "com.koge.emulator",
+    "productName": "Эмулятор КОГЭ",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "favicon.ico",
+      "target": "nsis",
+      "compression": "maximum"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "favicon.ico",
+      "uninstallerIcon": "favicon.ico",
+      "installerHeaderIcon": "favicon.ico"
+    }
+  }
+}
